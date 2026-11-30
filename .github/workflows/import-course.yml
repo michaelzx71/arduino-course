@@ -1,5 +1,7 @@
 name: 导入课程源码
 on:
+  push:
+    paths: [course.patch.gz.b64]
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,8 +13,10 @@ jobs:
       - run: |
           git clone https://github.com/ajeetjain94608/learn-arduino.git /tmp/course
           git -C /tmp/course checkout e429339faa3c482cbeb1db843a624c89f90a1d54
-          git -C /tmp/course apply "$PWD/course.patch"
+          base64 -d course.patch.gz.b64 | gzip -d > /tmp/course.patch
+          git -C /tmp/course apply /tmp/course.patch
           rsync -a --exclude=.git /tmp/course/ ./
+          rm course.patch.gz.b64 .github/workflows/import-course.yml
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add -A
