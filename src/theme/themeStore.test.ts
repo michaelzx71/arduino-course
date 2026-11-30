@@ -16,9 +16,9 @@ test('defaults to the Lab theme', async () => {
 
 test('switching theme persists it and updates the document', async () => {
   const store = await freshStore();
-  store.getState().setTheme('night');
-  expect(localStorage.getItem('rq.theme')).toBe('night');
-  expect(document.documentElement.dataset.theme).toBe('night');
+  store.getState().setTheme('mint');
+  expect(localStorage.getItem('rq.theme')).toBe('mint');
+  expect(document.documentElement.dataset.theme).toBe('mint');
 });
 
 test('restores a saved theme', async () => {
@@ -28,7 +28,7 @@ test('restores a saved theme', async () => {
 });
 
 test('ignores an unknown saved theme', async () => {
-  localStorage.setItem('rq.theme', 'purple');
+  localStorage.setItem('rq.theme', 'night');
   const store = await freshStore();
   expect(store.getState().theme).toBe('lab');
 });
@@ -36,6 +36,5 @@ test('ignores an unknown saved theme', async () => {
 test('scene tokens match the approved spike values', async () => {
   const { THEMES } = await import('./themes');
   expect(THEMES.lab.scene).toEqual({ bg: '#E8EDF2', gridFine: '#DDE4EB', gridMajor: '#CDD6E0', shadow: '#1E2B3A', shadowOpacity: 0.16, ink: '#122036', hemi: 1.35 });
-  expect(THEMES.night.scene.bg).toBe('#121826');
   expect(THEMES.mint.scene.ink).toBe('#0F241B');
 });

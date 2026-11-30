@@ -37,12 +37,7 @@ export function NavBar({ current = 'home', onNavigate, onSettings }: { current?:
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[id]} /></svg>
             <span className={SHORT[id] ? "navbar__long" : undefined}>{t(`nav.${id}` as StringKey)}</span>{SHORT[id] && <span className="navbar__short" aria-hidden>{SHORT[id]}</span>}
           </button>
-        )).flatMap((b, i) => (i === 2 ? [b, ( // after Components: the written tutorials, a plain link (search engines follow it too)
-          <a key="tutorials" href={`${import.meta.env.BASE_URL}learn/`} aria-label={t('nav.tutorials')} onClick={() => setExpanded(false)}>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS.tutorials} /></svg>
-            <span className="navbar__long">{t('nav.tutorials')}</span><span className="navbar__short" aria-hidden>{SHORT.tutorials}</span>
-          </a>
-        )] : [b]))}
+        ))}
       </nav>
     </>
   );

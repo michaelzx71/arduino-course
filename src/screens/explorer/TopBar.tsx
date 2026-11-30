@@ -7,7 +7,6 @@ import type { ThemeName } from '../../theme/themes';
 
 const SWATCHES: { name: ThemeName; bg: string; accent: string }[] = [
   { name: 'lab', bg: '#E8EDF2', accent: '#2563EB' },
-  { name: 'night', bg: '#121826', accent: '#22D3EE' },
   { name: 'mint', bg: '#E9F5EF', accent: '#10B981' },
 ];
 
