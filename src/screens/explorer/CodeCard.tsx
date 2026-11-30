@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
 import { BLINK } from '../../content/sketches/blink';
 import { explainCode } from './codeBlocks';
+import { BlockEditor } from './BlockEditor';
 import { t } from '../../i18n/en';
 import { useWorkbenchStore } from '../../state/workbenchStore';
 import { ExpandButton, type Panel } from './ExpandButton';
@@ -22,7 +23,7 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
   const diagnostics = useWorkbenchStore((s) => s.diagnostics);
   const editor = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
-  const [codeView, setCodeView] = useState<'code' | 'blocks'>('code');
+  const [codeView, setCodeView] = useState<'code' | 'comments' | 'blocks'>('code');
   const copy = async () => {
     try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ }
   };
@@ -60,14 +61,17 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
       )}
       <div className="code-view-switch" role="group" aria-label="代码显示方式">
         <button type="button" aria-pressed={codeView === 'code'} onClick={() => setCodeView('code')}>Arduino 代码</button>
-        <button type="button" aria-pressed={codeView === 'blocks'} onClick={() => setCodeView('blocks')}>中文积木讲解</button>
+        <button type="button" aria-pressed={codeView === 'comments'} onClick={() => setCodeView('comments')}>代码注释</button>
+        <button type="button" aria-pressed={codeView === 'blocks'} onClick={() => setCodeView('blocks')}>图形化积木</button>
       </div>
-      {codeView === 'blocks' ? (
-        <div className="teaching-blocks" aria-label="代码对应的中文积木讲解">
-          <p>这是根据当前代码生成的阅读辅助，随代码更新；积木暂不支持拖拽或编辑。复杂语句请对照原代码。</p>
-          {explainCode(code).map((b) => <div key={b.line} className={`teaching-block teaching-block--${b.kind}`}>
-            <span className="teaching-block__number">第 {b.line} 行</span><strong>{b.text}</strong><code>{b.source}</code>
-          </div>)}
+      <div hidden={codeView !== 'blocks'}>
+        <BlockEditor disabled={busy} onGenerate={(next, run) => { setCode(next); setCodeView('code'); if (run) void upload(); }} />
+      </div>
+      {codeView === 'blocks' ? null : codeView === 'comments' ? (
+        <div className="teaching-blocks" aria-label="中文代码注释">
+          <p>中文注释与当前 Arduino 代码逐行对照。注释不参与编译。</p>
+          <button type="button" onClick={() => setCodeView('code')}>查看 Arduino 代码</button>
+          <pre className="code"><code>{explainCode(code).map(b => `// 第 ${b.line} 行：${b.text}\n${b.source}\n`).join('\n')}</code></pre>
         </div>
       ) : running ? (
         <pre className="code"><code>{code.split('\n').map((text, i) => (
