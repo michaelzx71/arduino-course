@@ -1,0 +1,28 @@
+node_modules/
+dist/
+coverage/
+.playwright-mcp/
+.superpowers/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+
+# Android build outputs
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/release/
+*.keystore
+tsconfig.tsbuildinfo
+
+# Cloudflare Wrangler local state
+.wrangler/
+
+# social media work (videos, posts, profile pictures): kept on this computer only
+social-media/
+
+# internal notes and early experiments: kept on this computer only
+docs/superpowers/
+spikes/

@@ -1,0 +1,6 @@
+{
+  "appId": "com.roboquest.app",
+  "appName": "Learn Arduino",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}
