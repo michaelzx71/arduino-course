@@ -16,10 +16,13 @@ function walk(dir) {
     }
   }
 }
-// Vite handles its own assets; remaining root links in the pre-rendered index need a prefix.
+// Match the local app shell: no tutorial text before the app mounts.
 const indexFile = 'dist/index.html';
-let indexHtml = fs.readFileSync(indexFile, 'utf8');
-indexHtml = indexHtml.replace(/\b(href|src)=(['"])\/(learn\/[^'"]*|course\.html)\2/g, (_, attr, quote, url) => `${attr}=${quote}${base}${url}${quote}`);
+const indexHtml = fs.readFileSync(indexFile, 'utf8')
+  .replace(/<main id="home-text">[\s\S]*?<\/main>/, '')
+  .replace(/<style>[^<]*#home-text[\s\S]*?<\/style>/g, '')
+  .replace(/(<meta name="theme-color" content=")#[0-9a-f]+/i, '$1#EDEAFB')
+  .replace('</head>', '<style>html { background-color: #EDEAFB; }</style>\n</head>');
 fs.writeFileSync(indexFile, indexHtml);
 // Rewrite links in generated static pages.
 
