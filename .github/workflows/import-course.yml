@@ -1,0 +1,20 @@
+name: 导入课程源码
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone https://github.com/ajeetjain94608/learn-arduino.git /tmp/course
+          git -C /tmp/course checkout e429339faa3c482cbeb1db843a624c89f90a1d54
+          git -C /tmp/course apply "$PWD/course.patch"
+          rsync -a --exclude=.git /tmp/course/ ./
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -m '导入中文 Arduino 教学平台'
+          git push origin HEAD:main
