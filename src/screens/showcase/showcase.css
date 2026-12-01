@@ -6,3 +6,21 @@
   .showcase-cards { grid-template-columns: minmax(0, 1fr); }
   .showcase-cards .tile__open { min-height: 44px; display: grid; place-items: center; }
 }
+
+@media (orientation: portrait) and (max-width: 760px) {
+  .app.showcase-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "header" "body" "nav";
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    gap: 0;
+  }
+  .showcase-layout .header { padding: max(12px, env(safe-area-inset-top)) 12px 10px; }
+  .showcase-layout .page__body { overflow-y: auto; padding: 8px 12px 24px; }
+  .showcase-layout .navbar { position: static; }
+  .showcase-layout .navbar :is(button, a) { min-width: 0; }
+}
