@@ -1,0 +1,8 @@
+.showcase-cards { padding: 0; margin: 0; list-style: none; }
+.showcase-cards .tile h3 { margin: 0; }
+.showcase-cards .tile__open { text-decoration: none; text-align: center; }
+.showcase-icon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); font-size: 28px; font-weight: 800; }
+@media (max-width: 600px) {
+  .showcase-cards { grid-template-columns: minmax(0, 1fr); }
+  .showcase-cards .tile__open { min-height: 44px; display: grid; place-items: center; }
+}

@@ -9,7 +9,8 @@ export type Route =
   | { page: 'project-build'; id: string } // the project's own Build page (change its parts and wires)
   | { page: 'components' }
   | { page: 'component'; type: string }
-  | { page: 'build' };
+  | { page: 'build' }
+  | { page: 'showcase' };
 
 // decodeURIComponent throws on a broken escape (%E0%A4%A): then the address names nothing
 function decode(s: string): string | null { try { return decodeURIComponent(s); } catch { return null; } }
@@ -22,6 +23,7 @@ export function parseRoute(hash: string): Route {
   if (a === 'projects' && parts.length === 3 && parts[2] === 'build') { const id = decode(b); return id === null ? { page: 'projects' } : { page: 'project-build', id }; }
   if (a === 'components' && parts.length === 1) return { page: 'components' };
   if (a === 'components' && parts.length === 2) { const type = decode(b); return type === null ? { page: 'components' } : { page: 'component', type }; }
+  if (a === 'showcase' && parts.length === 1) return { page: 'showcase' };
   if (a === 'build' && parts.length === 1) return { page: 'build' };
   return { page: 'home' };
 }

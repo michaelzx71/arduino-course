@@ -6,6 +6,7 @@ import { BuildScreen } from './screens/build/BuildScreen';
 import { ComponentScreen, ComponentsScreen } from './screens/components/ComponentsScreen';
 import { ExplorerScreen } from './screens/explorer/ExplorerScreen';
 import type { Screen } from './screens/explorer/NavBar';
+import { ShowcaseScreen } from './screens/showcase/ShowcaseScreen';
 import { ProjectsScreen } from './screens/projects/ProjectsScreen';
 import { projectStore } from './state/buildStore';
 import { applyTestParams } from './testMode';
@@ -13,7 +14,7 @@ import './theme/themeStore';
 
 applyTestParams();
 
-const PAGE_OF: Record<Screen, Route> = { home: { page: 'home' }, projects: { page: 'projects' }, components: { page: 'components' }, build: { page: 'build' } };
+const PAGE_OF: Record<Screen, Route> = { home: { page: 'home' }, projects: { page: 'projects' }, components: { page: 'components' }, build: { page: 'build' }, showcase: { page: 'showcase' } };
 
 // The pages, chosen by the address: #/ (Home) · #/projects (all projects) · #/projects/<id> (Home with that project open)
 // · #/projects/<id>/build (its Build page) · #/components · #/components/<type> · #/build
@@ -33,6 +34,7 @@ export default function App() {
   const list = <ProjectsScreen onNavigate={nav} onOpen={openProject} />;
   switch (route.page) {
     case 'projects': return list;
+    case 'showcase': return <ShowcaseScreen onNavigate={nav} />;
     case 'project':
       if (!project) return list;
       return <ExplorerScreen onNavigate={nav} projectId={project.id} onOpenProject={openProject} onAllProjects={() => go({ page: 'projects' })} onEditProject={(id) => go({ page: 'project-build', id })} />;
