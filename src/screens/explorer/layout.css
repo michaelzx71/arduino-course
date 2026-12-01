@@ -268,3 +268,22 @@ html.embed .viewer { order: 0; height: 100% !important; min-height: 0 !important
 .teaching-block--event { background: #b87000; } .teaching-block--control { background: #aa6810; } .teaching-block--note { background: #62738b; } .teaching-block--other { background: #6d5aa5; }
 .teaching-block__number { font-size: 11px; opacity: .9; white-space: nowrap; }
 .teaching-block code { display: block; flex: 0 0 100%; color: #fff; font-size: 11px; overflow-wrap: anywhere; opacity: .95; }
+
+.mobile-lab-jumps { display: none; }
+@media (orientation: portrait) and (max-width: 760px) {
+  .mobile-lab-jumps { order: 1; display: flex; gap: 6px; }
+  .mobile-lab-jumps button { flex: 1; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-weight: 800; }
+  #lab-viewer, #lab-info, [data-testid="code-card"] { scroll-margin-top: 12px; }
+  .viewer { height: clamp(285px, 49svh, 480px); min-height: 0; }
+  .header { flex-wrap: wrap; }
+  .header h1 { white-space: normal; }
+  .header .brand { flex: 1 1 200px; }
+  .code-view-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .code-view-switch button { min-height: 44px; padding-inline: 4px; font-size: 14px; }
+  .code-card .run-btn { width: auto; min-width: 60px; padding-inline: 10px; }
+  .code-card .run-btn__text { display: inline; }
+  .code-card textarea, .serial__send input { font-size: 16px; }
+  .blocks-workshop :is(button, input, select) { min-height: 44px; font-size: 16px; }
+  .blocks-workshop .blocks-piece input { width: 5em; }
+}
+html.embed .mobile-lab-jumps { display: none; }

@@ -17,7 +17,7 @@ export const en = {
   'build.tabs': '制作面板', 'build.tab.parts': '元件', 'build.tab.wiring': '连线', 'build.tab.code': '代码',
   'build.add': '添加 {name}', 'build.remove': '移除 {name}', 'build.bench': '工作台上的元件', 'build.library': '可添加的元件',
   'build.uno': 'UNO R3 主板', 'build.breadboard': '面包板',
-  'build.dragHint': '新元件会出现在桌面上。拖到面包板上插入引脚，拖离面包板可移除。',
+  'build.dragHint': '新元件会出现在桌面上。触屏上先点选元件，再拖动，或用方向按钮微调。',
   'build.part.breadboard': '面包板', 'build.part.breadboard.text': 'Push parts into its holes: each strip of five holes is joined inside. Add as many as you need.',
   'build.wiringSoon': 'Connect pins and holes here.',
   'build.part.led': 'LED 发光二极管', 'build.part.resistor': '电阻', 'build.part.button': '按钮', 'build.part.pot': '电位器',

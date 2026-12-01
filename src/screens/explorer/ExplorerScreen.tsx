@@ -140,7 +140,12 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
     <main className="app layout" data-testid="explorer-screen">
       <NavBar current="home" onNavigate={onNavigate} onSettings={() => setSettings(true)} />
       <Header />
-      <section className="viewer" data-testid="viewer" aria-label={t('viewer.toolbar')}>
+      <nav className="mobile-lab-jumps" aria-label="实验操作快捷入口">
+        <button type="button" onClick={() => { setPanel(null); document.getElementById('lab-viewer')?.scrollIntoView({ block: 'start' }); }}>3D 电路</button>
+        <button type="button" onClick={() => { setPanel(null); document.getElementById('lab-info')?.scrollIntoView({ block: 'start' }); }}>实验说明</button>
+        <button type="button" onClick={() => { setPanel(null); document.querySelector('[data-testid="code-card"]')?.scrollIntoView({ block: 'start' }); }}>代码与积木</button>
+      </nav>
+      <section className="viewer" id="lab-viewer" data-testid="viewer" aria-label={t('viewer.toolbar')}>
         <GlErrorBoundary onReload={guard.reload}>
           <Workbench key={guard.canvasKey} onCanvas={guard.onCanvas} onBackgroundTap={clearAll}>
             {generic ? <SimClock circuit={circuit} inputs={inputs} burns={burns} onBurns={setBurns} /> : <SimClock />}
@@ -168,7 +173,7 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
         {generic && <BuzzerSound />}
         <GlGuardCard state={guard.state} onReload={guard.reload} />
       </section>
-      <div className="side" data-expand={panel ?? undefined}>
+      <div className="side" id="lab-info" data-expand={panel ?? undefined}>
         {generic && <BuildStoreContext.Provider value={store}><BurnCard /></BuildStoreContext.Provider>}
         <InfoCard info={info} infoKey={generic?.id ?? view} focus={focus} expanded={panel === 'info'} onExpand={() => setPanel(panel === 'info' ? null : 'info')}
           footer={!generic ? (project && onEditProject ? <><button type="button" onClick={() => onEditProject(project.id)}>{t('project.edit')}</button></> : undefined) : (

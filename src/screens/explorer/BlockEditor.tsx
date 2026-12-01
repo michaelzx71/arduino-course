@@ -79,7 +79,7 @@ export function BlockEditor({ disabled, onGenerate }: { disabled: boolean; onGen
     }} onClick={() => move(drag ?? picker, { ...target, before })}>{before === undefined ? '放到这里 / 添加' : '＋'}</button>;
     return <div>{items.map(b => <div key={b.id}>{slot(b.id)}<div className={`blocks-piece blocks-${b.kind}`}>
       <div className="blocks-row">
-        <button type="button" draggable onDragStart={e => { e.dataTransfer.setData('text/plain', String(b.id)); setDrag(b.id); }} onDragEnd={() => setDrag(null)} onClick={() => setDrag(b.id)} aria-pressed={drag === b.id} aria-label="选择或拖动积木">⠿</button>
+        <button type="button" draggable onDragStart={e => { e.dataTransfer.setData('text/plain', String(b.id)); setDrag(b.id); }} onDragEnd={() => setDrag(null)} onClick={() => setDrag(b.id)} aria-pressed={drag === b.id} aria-label="选择积木并点目标位置，或拖动积木">⠿</button>
         <strong>{labels[b.kind]}</strong>
         {b.kind !== 'wait' && <select aria-label="引脚" value={b.pin} onChange={e => change(b.id, { pin: Number(e.target.value) })}>{(b.kind === 'pwm' ? pwm : pins).map(p => <option key={p} value={p}>D{p}</option>)}</select>}
         {b.kind === 'mode' && <select aria-label="模式" value={b.value} onChange={e => change(b.id, { value: e.target.value })}><option value="OUTPUT">输出</option><option value="INPUT">输入</option><option value="INPUT_PULLUP">上拉输入</option></select>}
@@ -91,7 +91,7 @@ export function BlockEditor({ disabled, onGenerate }: { disabled: boolean; onGen
     </div></div>)}{slot()}</div>;
   };
   return <div className="blocks-workshop">
-    <p>从工具栏拖入积木，或点选类型后按放置按钮。拖动 ⠿ 可调整顺序。初始示例是 D13 闪烁，生成后会替换当前编辑器中的代码。</p>
+    <p>从工具栏拖入积木，或点选类型后按放置按钮。点 ⠿ 再点目标位置可移动积木，电脑也可拖动。初始示例是 D13 闪烁，生成后会替换当前编辑器中的代码。</p>
     <div className="blocks-palette">{(Object.keys(labels) as Kind[]).map(k => <button type="button" key={k} aria-pressed={picker === k && drag === null} draggable onClick={() => { setPicker(k); setDrag(null); }} onDragStart={e => { e.dataTransfer.setData('text/plain', k); setDrag(k); }} onDragEnd={() => setDrag(null)}>{labels[k]}</button>)}</div>
     <section className="blocks-stack"><strong>当 Arduino 启动</strong>{list(program.setup, {section:'setup'})}</section>
     <section className="blocks-stack"><strong>重复执行</strong>{list(program.loop, {section:'loop'})}</section>
