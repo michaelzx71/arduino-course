@@ -25,10 +25,20 @@
   font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 
 @media (orientation: portrait) and (max-width: 760px) {
-  .page { display: flex; flex-direction: column; height: auto; min-height: 100%; overflow-y: auto;
-    padding: 12px 12px calc(88px + env(safe-area-inset-bottom)); }
-  .page .header { padding-top: env(safe-area-inset-top); }
-  .page__body { overflow: visible; padding: 0; }
+  .app.page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "header" "body" "nav";
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    gap: 0;
+  }
+  .page .header { order: 0; padding: max(12px, env(safe-area-inset-top)) 12px 10px; }
+  .page .page__body { min-width: 0; overflow-y: auto; padding: 8px 12px 24px; }
+  .app.page .navbar { order: 0; position: static; }
+  .app.page .navbar button { min-width: 0; }
   .cards { grid-template-columns: 1fr; }
 }
 .tile__pic { width: 100%; aspect-ratio: 480 / 336; object-fit: contain; border-radius: 12px; background: var(--paper); }

@@ -15,7 +15,7 @@ const works = [
 export function ShowcaseScreen({ onNavigate }: { onNavigate(screen: Screen): void }) {
   const [settings, setSettings] = useState(false);
   const [about, setAbout] = useState(false);
-  return <main className="app page showcase-layout">
+  return <main className="app page">
     <NavBar current="showcase" onNavigate={onNavigate} onSettings={() => setSettings(true)} />
     <Header />
     <section className="page__body showcase-page">
