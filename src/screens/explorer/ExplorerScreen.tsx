@@ -176,13 +176,13 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
       <div className="side" id="lab-info" data-expand={panel ?? undefined}>
         {generic && <BuildStoreContext.Provider value={store}><BurnCard /></BuildStoreContext.Provider>}
         <InfoCard info={info} infoKey={generic?.id ?? view} focus={focus} expanded={panel === 'info'} onExpand={() => setPanel(panel === 'info' ? null : 'info')}
-          footer={!generic ? (project && onEditProject ? <><button type="button" onClick={() => onEditProject(project.id)}>{t('project.edit')}</button></> : undefined) : (
+          footer={project && (
             <>
-              <button type="button" onClick={() => onEditProject?.(generic.id)}>{t('project.edit')}</button>
-              
-              {confirmReset
+              {onNavigate && <button type="button" onClick={() => onNavigate('build')}>{t('project.edit')}</button>}
+              {onEditProject && <button type="button" onClick={() => onEditProject(project.id)}>编辑实验电路</button>}
+              {generic && (confirmReset
                 ? <><button type="button" onClick={resetProject}>{t('project.resetYes')}</button><button type="button" onClick={() => setConfirmReset(false)}>{t('project.resetNo')}</button></>
-                : <button type="button" onClick={() => setConfirmReset(true)}>{t('project.reset')}</button>}
+                : <button type="button" onClick={() => setConfirmReset(true)}>{t('project.reset')}</button>)}
             </>
           )} />
         <CodeCard panel={panel} onPanel={setPanel} />
