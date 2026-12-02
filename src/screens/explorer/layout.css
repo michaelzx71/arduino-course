@@ -306,3 +306,7 @@ html.embed .mobile-lab-jumps { display: none; }
 .sketch-import small { color: var(--ink-2); }
 .sketch-import p { margin: 0; overflow-wrap: anywhere; }
 .sketch-import [role="alert"] { color: var(--ink); font-weight: 700; }
+
+.sketch-paste-tip { flex: none; margin: 0 0 8px; color: var(--ink-2); font-size: 14px; }
+.sketch-import summary { cursor: pointer; font-weight: 750; }
+.sketch-import[open] label { margin-top: 8px; }

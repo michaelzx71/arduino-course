@@ -95,6 +95,7 @@ export const en = {
   'compile.hint.brace': '有一个左花括号 { 没有闭合',
   'compile.hint.noSetup': '程序需要 setup() 函数',
   'compile.hint.noLoop': '程序需要 loop() 函数',
+  'compile.hint.softwareSerial': '仿真暂不支持 SoftwareSerial 软件串口。实际使用该库的代码请在 UNO 实物上验证。',
   'compile.hint.noLibrary': '当前模拟器尚不支持这个库',
   'compile.hint.tooBig': "The program is too big for the UNO's 32 KB",
   'serial.title': '串口监视器', 'serial.baud': '9600 baud', 'serial.clear': '清空', 'serial.input': '向主板发送消息', 'serial.placeholder': '输入要发送的文字…', 'serial.send': '发送到主板', 'serial.sendShort': '发送', 'status.speed': 'Running at {x}× speed', 'serial.expand': 'Expand serial monitor', 'serial.shrink': 'Shrink serial monitor', 'serial.empty': '还没有输出，请点击运行。', 'code.uploading': '正在上传',

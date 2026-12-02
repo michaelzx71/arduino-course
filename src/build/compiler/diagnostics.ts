@@ -7,6 +7,7 @@ const COMPILER_LINE = /^(.*?):(\d+):(\d+): (?:fatal )?(error|warning|note): (.*)
 
 // Plain-language hints for the mistakes beginners make most.
 const HINTS: [RegExp, StringKey][] = [
+  [/SoftwareSerial\.h: No such file or directory/, 'compile.hint.softwareSerial'],
   [/\.h: No such file or directory/, 'compile.hint.noLibrary'],
   [/expected ';' before/, 'compile.hint.semicolon'],
   [/was not declared in this scope/, 'compile.hint.undeclared'],

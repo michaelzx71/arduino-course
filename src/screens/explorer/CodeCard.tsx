@@ -82,19 +82,7 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
           </div>
         </div>
       )}
-      <div className="sketch-import">
-        <label>
-          <span>上传汇编程项目或 Arduino 源码</span>
-          <input type="file" accept=".mblock,.ino,.cpp" disabled={busy || importing} onChange={event => {
-            const file = event.currentTarget.files?.[0];
-            event.currentTarget.value = '';
-            if (file) void importFile(file);
-          }} />
-        </label>
-        <small>支持部分 UNO .mblock 项目和 .ino、.cpp 源码。导入只更新代码，接线可在 3D 工作台中核对。</small>
-        {importing && <p role="status">正在读取文件…</p>}
-        {importNotice && <p role={importNotice.error ? 'alert' : 'status'}>{importNotice.text}</p>}
-      </div>
+      <p className="sketch-paste-tip">在汇编程的上传模式查看 Arduino C，复制完整代码，粘贴到下方编辑器。核对 3D 接线后点击「运行」。</p>
       <div className="code-view-switch" role="group" aria-label="代码显示方式">
         <button type="button" aria-pressed={codeView === 'code'} onClick={() => setCodeView('code')}>Arduino 代码</button>
         <button type="button" aria-pressed={codeView === 'comments'} onClick={() => setCodeView('comments')}>代码注释</button>
@@ -114,6 +102,20 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
       ) : (
         <CodeEditor code={code} onChange={setCode} errorLines={new Set(diagnostics.filter((d) => d.severity === 'error').map((d) => d.line))} editor={editor} />
       )}
+      <details className="sketch-import">
+        <summary>从文件导入代码</summary>
+        <label>
+          <span>上传汇编程项目或 Arduino 源码</span>
+          <input type="file" accept=".mblock,.ino,.cpp" disabled={busy || importing} onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = '';
+            if (file) void importFile(file);
+          }} />
+        </label>
+        <small>支持部分 UNO .mblock 项目和 .ino、.cpp 源码。导入只更新代码，接线可在 3D 工作台中核对。</small>
+        {importing && <p role="status">正在读取文件…</p>}
+        {importNotice && <p role={importNotice.error ? 'alert' : 'status'}>{importNotice.text}</p>}
+      </details>
       {!running && diagnostics.length > 0 && (
         <ul className="diagnostics" aria-label={t('code.messages')}>
           {diagnostics.map((d, i) => (
