@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
 import { BLINK } from '../../content/sketches/blink';
 import { explainCode } from './codeBlocks';
 import { BlockEditor } from './BlockEditor';
@@ -35,6 +35,8 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
     el.focus();
     el.setSelectionRange(at, at);
   };
+  const blockFormId = useId();
+  const runBlocks = codeView === 'blocks' && !busy;
   const activeLine = running && !uploading ? line : null;
   return (
     <section className="card code-card" data-testid="code-card" aria-label={t('code.title')}>
@@ -44,7 +46,7 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
         <button type="button" className="icon-btn" aria-label={copied ? t('code.copied') : t('code.copy')} onClick={copy}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
         </button>
-        <button type="button" className={`run-btn${busy ? ' is-on' : ''}`} aria-label={busy ? t('dock.stop') : t('dock.run')} onClick={() => (busy ? setRunning(false) : upload())}>
+        <button type={runBlocks ? "submit" : "button"} form={runBlocks ? blockFormId : undefined} className={`run-btn${busy ? ' is-on' : ''}`} aria-label={busy ? t('dock.stop') : t('dock.run')} onClick={runBlocks ? undefined : () => (busy ? setRunning(false) : upload())}>
           {busy
             ? <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
             : <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden><path d="M7 5v14l12-7z" /></svg>}
@@ -65,7 +67,7 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
         <button type="button" aria-pressed={codeView === 'blocks'} onClick={() => setCodeView('blocks')}>图形化积木</button>
       </div>
       <div hidden={codeView !== 'blocks'}>
-        <BlockEditor disabled={busy} onGenerate={(next, run) => { setCode(next); setCodeView('code'); if (run) void upload(); }} />
+        <BlockEditor disabled={busy} runFormId={blockFormId} onChange={setCode} onRun={(next) => { setCode(next); setCodeView('code'); void upload(); }} />
       </div>
       {codeView === 'blocks' ? null : codeView === 'comments' ? (
         <div className="teaching-blocks" aria-label="中文代码注释">

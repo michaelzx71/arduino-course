@@ -27,8 +27,10 @@ export function explainCode(code: string): TeachingBlock[] {
     if (m) return block(`启动串口通信，波特率 ${m[1].trim()}`, 'action');
     m = codePart.match(/^Serial\.(print|println)\s*\((.*)\)\s*;?$/);
     if (m) return block(`向串口${m[1] === 'println' ? '输出并换行' : '输出'}：${m[2]}`, 'action');
+    m = codePart.match(/^if\s*\(\s*digitalRead\(\s*([^()]+?)\s*\)\s*==\s*(HIGH|LOW)\s*\)\s*\{?$/);
+    if (m) return block(`读取数字口 ${m[1]}，如果是${m[2] === 'HIGH' ? '高电平' : '低电平'}，执行下面的语句`, 'control');
     if (/^if\s*\(/.test(codePart)) return block('如果条件成立，执行相应代码；条件请查看原文', 'control');
-    if (/^(else|else\s+if)\b/.test(codePart)) return block('否则执行后面的代码；完整条件请查看原文', 'control');
+    if (/^(?:}\s*)?else\b/.test(codePart)) return block('否则执行后面的代码；完整条件请查看原文', 'control');
     if (/^(for|while)\s*\(/.test(codePart)) return block('按照括号中的条件重复执行', 'control');
     if (/\banalogRead\s*\(/.test(codePart)) return block('读取模拟引脚数值，具体赋值请查看原文', 'action');
     if (/\bdigitalRead\s*\(/.test(codePart)) return block('读取数字引脚状态，具体用法请查看原文', 'action');

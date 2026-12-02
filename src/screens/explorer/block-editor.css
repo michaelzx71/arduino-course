@@ -10,3 +10,5 @@
 .blocks-check, .blocks-wait { background: #fff0d6; border-color: #dbc398; }
 .blocks-branch { border-left: 3px solid #d4a557; padding-left: 8px; margin: 8px 3px; }
 button.blocks-slot { width: 100%; text-align: left; border-style: dashed; margin: 3px 0; color: var(--ink-2); }
+
+.blocks-inputs { border: 0; margin: 10px 0 0; min-width: 0; padding: 0; }
