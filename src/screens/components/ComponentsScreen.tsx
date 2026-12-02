@@ -6,7 +6,7 @@ import { PROJECTS } from '../../content/projects';
 import { componentThumb, projectThumb } from '../../content/projects/thumbs';
 import { t, type StringKey } from '../../i18n/en';
 import { BuildStoreContext, useBuild } from '../../state/buildContext';
-import { createBuildStore, useBuildStore } from '../../state/buildStore';
+import { createBuildStore } from '../../state/buildStore';
 import { useWorkbenchStore } from '../../state/workbenchStore';
 import { BuildScene } from '../../three/build/BuildScene';
 import { pinWorld } from '../../three/build/pinPoints';
@@ -75,7 +75,7 @@ export function ComponentsScreen({ onNavigate, onOpen }: { onNavigate(s: Screen)
 type Tab = 'overview' | 'pins' | 'specs' | 'example';
 
 // One component: on the bench in 3D with its own controls (turn, press, move the lamp…), and its info tabs.
-export function ComponentScreen({ type, onNavigate, onOpen, onUse }: { type: string; onNavigate(s: Screen): void; onOpen(id: string): void; onUse(): void }) {
+export function ComponentScreen({ type, onNavigate, onOpen, onUse }: { type: string; onNavigate(s: Screen): void; onOpen(id: string): void; onUse(part?: PartType): void }) {
   const id = (type in COMPONENTS ? type : 'uno') as ComponentId;
   const info = COMPONENTS[id];
   const { openSettings, chrome } = usePageChrome();
@@ -102,7 +102,7 @@ export function ComponentScreen({ type, onNavigate, onOpen, onUse }: { type: str
     return () => { clearTimeout(timer); useWorkbenchStore.getState().setView(homeView); };
   }, [store, id]);
 
-  const use = () => { if (isPart(id)) { const added = useBuildStore.getState().addPart(id); if (added) useBuildStore.getState().select(added); } onUse(); };
+  const use = () => onUse(isPart(id) ? id : undefined);
 
   return (
     <BuildStoreContext.Provider value={store}>

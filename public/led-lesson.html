@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从 LED 闪烁到按键控制 | Arduino 造物实验室</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f2effb; color: #242039; font: 16px/1.75 system-ui, "PingFang SC", sans-serif }
+main { max-width: 900px; margin: auto; padding: 36px 22px 64px }
+header { margin-bottom: 28px }
+h1 { margin: 12px 0; font-size: clamp(29px, 5vw, 46px); line-height: 1.2 }
+h2 { margin: 0 0 10px; font-size: 22px }
+section { margin-top: 14px; padding: 20px 24px; border-radius: 16px; background: white }
+a { color: #54339d; font-weight: 650 }
+nav { display: flex; flex-wrap: wrap; gap: 12px }
+time { color: #5d477d; font-size: 15px; font-weight: 500 }
+details { margin-block: 12px }
+summary { cursor: pointer; font-weight: 650 }
+label, textarea { display: block; width: 100% }
+textarea { min-height: 138px; padding: 12px; border: 1px solid #9d8bb7; border-radius: 8px; font: inherit }
+button { margin-top: 8px; padding: 8px 15px; background: #54339d; color: white; border: 0; border-radius: 8px; cursor: pointer; font: inherit }
+button:focus-visible, a:focus-visible { outline: 3px solid #7351b7; outline-offset: 3px }
+code { background: #f2effb; padding: 1px 4px; border-radius: 4px }
+</style>
+</head>
+<body>
+<main>
+<header>
+<a href="/course.html">课程学习指南</a>
+<h1>从 LED 闪烁到按键控制</h1>
+<p>《开源硬件与创意编程》 · 数字媒体艺术专业 · 45 分钟</p>
+<p>本节在 Arduino 造物实验室完成。你将识别 LED 极性，解释程序怎样让单灯亮灭，并用按键输入控制单灯亮暗。两人一组，一人操作，一人记录，进入变式时互换。</p>
+<nav aria-label="课堂环节"><a href="#intro">导</a><a href="#teach">讲</a><a href="#practice">练</a><a href="#explore">探</a><a href="#assess">评</a></nav>
+</header>
+<section id="intro">
+<h2>导 · 从两种灯效找规律 <time>0–5 分钟</time></h2>
+<p>教师分别运行两个实验，各显示约十秒。学生先观察，再描述是自动闪烁还是随手指动作改变。</p>
+<p>课堂提问：“要让灯在按住时才亮，程序要等固定的时间，还是要读取一个新信号？”先保留预测，探究阶段再验证。</p>
+<nav><a href="/#/projects/lesson-led-blink/build" target="_blank" rel="noopener">打开单灯仿真</a><a href="/#/projects/lesson-led-button/build" target="_blank" rel="noopener">打开按键控灯仿真</a></nav>
+</section>
+<section id="teach">
+<h2>讲 · 对照接线、指令与现象 <time>5–14 分钟</time></h2>
+<ol>
+<li><b>看元件（3 分钟）</b> · 打开 <a href="/#/components/led" target="_blank" rel="noopener">LED 元件页</a>辨认长脚 A+ 和短脚 K−，再回到 3D 仿真，沿 D2 → 1 kΩ 电阻 → LED → GND 找到完整回路。</li>
+<li><b>读程序（4 分钟）</b> · 对照“设置输出、写 HIGH、等待、写 LOW、等待”讲解程序。教师指向对应的代码或展示平台图形化积木。积木版把引脚都设为 D2。</li>
+<li><b>先猜再跑（2 分钟）</b> · 问“等到下次刚亮，需要多久？”让学生说出亮 1 秒再灭 1 秒，一个周期是 2 秒。</li>
+</ol>
+</section>
+<section id="practice">
+<h2>练 · 跑通并修改单灯 <time>14–25 分钟</time></h2>
+<ol>
+<li><b>核对并复现（4 分钟）</b> · 打开<a href="/#/projects/lesson-led-blink/build" target="_blank" rel="noopener">基础实验</a>，指出 A+、K−、D2 和 GND，运行并看两个周期。</li>
+<li><b>只改一项（4 分钟）</b> · 只把 HIGH 后的 <code>delay(1000)</code> 改成 <code>delay(250)</code>。预测后运行，记录亮约 0.25 秒、灭约 1 秒，一个周期约 1.25 秒。</li>
+<li><b>排错复盘（3 分钟）</b> · 两人互问：“接线是 D2、程序写 D3 时，先查哪里？”用“引脚是否一致 → 极性与回路 → 等待位置”的顺序逐项检查。</li>
+</ol>
+</section>
+<section id="explore">
+<h2>探 · 将定时控制改成按键控制 <time>25–39 分钟</time></h2>
+<ol>
+<li><b>辨认新增输入（4 分钟）</b> · 打开<a href="/#/projects/lesson-led-button/build" target="_blank" rel="noopener">变式实验</a>。沿用 D2、LED 和 1 kΩ 电阻的支路，找到新增的 D3 按键支路。按键跨在面包板中间槽两侧，两个开关端分别接 D3 和 GND。开启 <code>INPUT_PULLUP</code> 后，松开为 HIGH，按住为 LOW。</li>
+<li><b>预测并验证（7 分钟）</b> · 先写下“松开 → 按住 → 再松开”时的 D3 读值和 LED 状态。运行仿真，按住 3D 按键帽再松开，核对“灭 → 亮 → 灭”。保持接线，只对调 <code>if</code> 和 <code>else</code> 分支中的输出电平，再运行验证“亮 → 灭 → 亮”。</li>
+<li><b>解释改动（3 分钟）</b> · 说清保留的 D2 输出规则，以及用 <code>digitalRead()</code> 和条件判断替换定时亮灭的原因。提前完成的小组从工作台添加按键，拖动按钮外壳到面包板中间槽，观察自动吸附，再指出应连接的两端。</li>
+</ol>
+<details><summary>状态表提示</summary><p>未改代码时，松开 → D3 为 HIGH → D2 为 LOW → LED 灭。按住 → D3 为 LOW → D2 为 HIGH → LED 亮。只对调两个输出电平，D3 的输入规则保持原样。</p></details>
+</section>
+<section id="assess">
+<h2>评 · 展示、互评与退出题 <time>39–45 分钟</time></h2>
+<p><b>39–42 分钟</b> · 请两组各运行一次，分别说清按键的输入电平与输出的变化。其他小组按三项互评，每项 1 分：能够解释单灯回路；按键控灯及反向规则与预测一致；能够指出具体改动与验证证据。</p>
+<p><b>42–45 分钟</b> · 每人回答：“开启内部上拉后，为什么按住按键读到 LOW，而 LED 仍然可以亮？”再写一句今天使用的排查方法。</p>
+<details><summary>查看退出题反馈</summary><p>按键闭合使 D3 接地，读到 LOW。程序检测到 LOW 后将 D2 设为 HIGH，给 LED 支路提供输出，所以灯亮。</p></details>
+<label for="record">课堂记录 · 写下两次预测、实际结果及修改依据</label>
+<textarea id="record" placeholder="单灯预测／观察：
+按键控灯预测／观察：
+保留的规则／改动／验证依据：
+退出题："></textarea>
+<button id="save" type="button">保存到本机</button>
+<p id="status" role="status">记录保存在当前浏览器，教师可现场查看。</p>
+</section>
+</main>
+<script>
+const record = document.getElementById('record');
+const status = document.getElementById('status');
+const key = 'arduino-led-45min-record';
+try { record.value = localStorage.getItem(key) || ''; } catch {}
+document.getElementById('save').addEventListener('click', () => {
+  try {
+    localStorage.setItem(key, record.value);
+    status.textContent = '已保存到当前浏览器。';
+  } catch {
+    status.textContent = '浏览器无法保存，请保留此页面或复制记录。';
+  }
+});
+</script>
+</body>
+</html>

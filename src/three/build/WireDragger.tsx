@@ -72,7 +72,12 @@ export function WireDragger({ targets, parts, color, onWire }: { targets: PinRef
       const tagOf = (o: THREE.Object3D | null) => { for (; o; o = o.parent) { if (o.userData?.buildBoard) return 'board'; if (o.userData?.buildPart) return 'part'; if (o.userData?.buildWire) return 'wire'; } return null; };
       // the first thing under the pointer, looking through wires (a wire arching in front of a knob doesn't take the knob's press)
       const first = ray.intersectObjects(scene.children, true).find((h) => h.object.visible && h.object.type !== 'Line' && tagOf(h.object) !== 'wire');
-      return tagOf(first?.object ?? null); // the learner's parts only (the UNO's pieces are tagged partId for Home's inspect); a breadboard is 'board'
+      if (first?.object.userData.buttonHousing) {
+        for (let object: THREE.Object3D | null = first.object; object; object = object.parent) {
+          if (object.userData.looseButton) return 'button-handle';
+        }
+      }
+      return tagOf(first?.object ?? null);
     };
     // The wire follows one pointer only (its pointerId); another finger landing ends it, so pinch still works.
     const drag = (start: { ref: PinRef; world: THREE.Vector3 }, pointerId: number, afterwards: () => void) => {
@@ -109,7 +114,9 @@ export function WireDragger({ targets, parts, color, onWire }: { targets: PinRef
       if (ev.button !== 0) return;
       // A hole or pin of anything wins over carrying it: pressing a breadboard hole (or a module's pin) pulls a wire. On a part's
       // body only a press right on a pin does; elsewhere the part is carried.
-      const onBody = onPart(ev.clientX, ev.clientY) === 'part'; // (a hole beside a part never takes the press: a knob turns, a button presses)
+      const hitPart = onPart(ev.clientX, ev.clientY);
+      if (hitPart === 'button-handle') return; // loose button housing is a drag handle; its metal legs still start wires
+      const onBody = hitPart === 'part';
       const start = nearest(ev.clientX, ev.clientY, onBody ? PART_SNAP_PX : SNAP_PX, !onBody);
       if (!start) return; // not near a point: let the camera orbit
       if (ev.pointerType !== 'touch') { // mouse and pen: a press on a point starts the wire at once

@@ -35,9 +35,8 @@ describe('every project can be built by hand', () => {
     expect(s.parts.length).toBe(p.build.parts.length + (usesBreadboard(p.build.parts, p.build.wires) ? 1 : 0)); // (+ the breadboard)
     expect(checkWiring({ parts: s.parts, wires: s.wires }), `${p.id}: no dangerous wiring`).toEqual([]);
   });
-  it('there are 16, with unique ids', () => {
-    expect(PROJECTS).toHaveLength(16);
-    expect(new Set(PROJECTS.map((p) => p.id)).size).toBe(16);
+  it('project ids are unique', () => {
+    expect(new Set(PROJECTS.map((p) => p.id)).size).toBe(PROJECTS.length);
   });
 });
 

@@ -7,6 +7,7 @@ import {
 } from '../circuit/parts';
 import { onBench, type CircuitSpec, type PartInstance, type PartType, type PinRef, type Placement, type Wire } from '../circuit/types';
 import { t } from '../i18n/en';
+import { COLUMNS } from '../three/breadboard/breadboardGeometry';
 
 export const FRESH_CODE = 'void setup() {\n\n}\n\nvoid loop() {\n\n}\n';
 const KEY = 'rq-build-v1';
@@ -160,7 +161,12 @@ export function createBuildStore(storage?: Storage, key = KEY, start?: BuildStar
       const quarter = ((Math.round((p.rot ?? 0) / 90) * 90) % 360 + 360) % 360;
       if (onBench(target) && !PART_DEFS[p.type].bench) {
         const h = holeUnder(get().parts, target.x, target.z);
-        if (h) { const at = { col: h.col, row: h.row, board: h.board }; return fits(p, at, p.id, quarter) ? { at, rot: quarter } : null; }
+        if (h) {
+          const acrossGap = p.type === 'button' && ['d', 'e', 'f', 'g'].includes(h.row);
+          const at = { col: acrossGap ? Math.min(h.col, COLUMNS - 2) : h.col, row: acrossGap ? 'e' as const : h.row, board: h.board };
+          const rot = acrossGap ? 0 : quarter;
+          return fits(p, at, p.id, rot) ? { at, rot } : null;
+        }
       }
       const rot = onBench(target) ? p.rot ?? 0 : quarter;
       return fits(p, target, p.id, rot) ? { at: target, rot } : null;

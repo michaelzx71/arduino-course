@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { BB } from '../breadboard/breadboardGeometry';
 import { makeCanvasTexture } from '../shared/canvasTexture';
 import { castAll, rbox } from '../shared/geometry';
+import { soloMode } from '../shared/motion';
 import { noOutline } from '../shared/layers';
 import { MATERIALS, std } from '../shared/materials';
 
@@ -21,13 +22,16 @@ const COLORS = {
 export type LedColor = keyof typeof COLORS;
 
 // The LED as plain three.js objects (also used by tools/bake-thumbs for the project picture).
-export function buildLed5mm(color: keyof typeof COLORS = 'red') {
+export function buildLed5mm(color: keyof typeof COLORS = 'red', standalone = true) {
   const c = COLORS[color];
   const epoxy = new THREE.MeshStandardMaterial({ color: c.body, emissive: c.glow, emissiveIntensity: 0, roughness: 0.12, transparent: true, opacity: 0.62, depthWrite: false });
   const g = new THREE.Group();
-  for (const [x, len] of [[-PITCH / 2, LED_LEG_H + 3.4], [PITCH / 2, LED_LEG_H + 3.0]]) {
+  for (const [x, top, exposed] of [[-PITCH / 2, 3.1, 9], [PITCH / 2, 2.7, 4]]) {
+    const bottom = standalone ? LED_Y0 - exposed : BB.H - 0.3;
+    const upper = LED_Y0 + top;
+    const len = upper - bottom;
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, len, 8), MATERIALS.metal);
-    leg.position.set(x, BB.H + len / 2 - 0.3, 0); g.add(leg);
+    leg.position.set(x, bottom + len / 2, 0); g.add(leg);
   }
   const frame = std('#8F959E', 0.4, 0.6);
   const post = rbox(0.7, 1.4, 0.5, 0.1, frame); post.position.set(-PITCH / 2 + 0.2, LED_Y0 + 3.4, 0);
@@ -56,13 +60,33 @@ export function buildLed5mm(color: keyof typeof COLORS = 'red') {
   halo.raycast = () => {}; // the glow is light, not something you can tap
   const light = new THREE.PointLight(c.light, 0, 45, 1.8); light.position.y = LED_Y0 + 5;
   g.add(halo, light);
+  if (!standalone) {
+    const polarity = makeCanvasTexture(160, 48, (ctx) => {
+      ctx.fillStyle = '#152136';
+      ctx.fillRect(0, 0, 160, 48);
+      ctx.font = 'bold 29px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffbbb4';
+      ctx.fillText('A+', 41, 25);
+      ctx.fillStyle = '#bbdefe';
+      ctx.fillText('K−', 119, 25);
+    });
+    const marker = noOutline(new THREE.Mesh(
+      new THREE.PlaneGeometry(6.4, 1.92),
+      new THREE.MeshBasicMaterial({ map: polarity, side: THREE.FrontSide }),
+    ));
+    marker.position.set(0, LED_Y0 - 1.5, 1.4);
+    marker.raycast = () => {};
+    g.add(marker);
+  }
   return { g, epoxy, halo, light };
 }
 
 // 5 mm LED standing in two adjacent holes: anode (long leg) at -x, cathode (flat edge) at +x.
 // Clear epoxy shows the lead frame inside. `lit` 0..1 drives glow and light.
 export function Led5mm({ position, color = 'red', lit = 0 }: { position: [number, number, number]; color?: keyof typeof COLORS; lit?: number }) {
-  const parts = useMemo(() => buildLed5mm(color), [color]);
+  const parts = useMemo(() => buildLed5mm(color, soloMode() === 'part'), [color]);
 
   parts.epoxy.emissiveIntensity = 1.6 * lit;
   (parts.halo.material as THREE.SpriteMaterial).opacity = lit;

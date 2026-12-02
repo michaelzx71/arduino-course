@@ -41,13 +41,27 @@ test('keeps listening when the canvas is reported before a StrictMode re-mount',
   expect(result.current.state).toBe('lost');
 });
 
-test('reload bumps the canvas key and clears the error', () => {
+test('reload bumps the canvas key and clears the error once a new canvas is ready', () => {
   const canvas = document.createElement('canvas');
   const { result } = renderHook(useContextGuard, { wrapper: strict });
   act(() => result.current.onCanvas(canvas));
   act(() => { canvas.dispatchEvent(new Event('webglcontextlost')); vi.advanceTimersByTime(3000); });
   const key = result.current.canvasKey;
   act(() => result.current.reload());
-  expect(result.current.state).toBe('ok');
+  expect(result.current.state).toBe('lost');
   expect(result.current.canvasKey).toBe(key + 1);
+  act(() => result.current.onCanvas(document.createElement('canvas')));
+  expect(result.current.state).toBe('ok');
+});
+
+test('automatically remounts the build canvas once after context loss', () => {
+  const { result } = renderHook(() => useContextGuard(true));
+  const canvas = document.createElement('canvas');
+  act(() => result.current.onCanvas(canvas));
+  act(() => { canvas.dispatchEvent(new Event('webglcontextlost')); vi.advanceTimersByTime(3000); });
+  expect(result.current.canvasKey).toBe(1);
+  expect(result.current.state).toBe('lost');
+  act(() => { vi.advanceTimersByTime(3000); });
+  expect(result.current.canvasKey).toBe(1);
+  expect(result.current.state).toBe('failed');
 });

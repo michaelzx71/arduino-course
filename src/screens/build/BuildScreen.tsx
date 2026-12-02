@@ -72,10 +72,11 @@ function Workspace({ onNavigate, project }: { onNavigate(s: Screen): void; proje
   const [tab, setTab] = useState<Tab>(project ? 'about' : 'parts');
   const tabs: Tab[] = project ? ['about', 'parts', 'wiring', 'code'] : ['parts', 'wiring', 'code'];
   const [panel, setPanel] = useState<Panel>(null);
+  const [area, setArea] = useState<'small' | 'normal' | 'large'>('normal');
   const [settings, setSettings] = useState(false);
   const [about, setAbout] = useState(false);
   const closeSettings = useCallback(() => setSettings(false), []);
-  const guard = useContextGuard();
+  const guard = useContextGuard(true);
   const circuit = useMemo(() => ({ parts, wires }), [parts, wires]); // sent to the simulator only when it changes
   // points a wire can be dragged from/to: every UNO pin, and the holes nothing sits in yet
   const targets = useMemo(() => {
@@ -118,18 +119,18 @@ function Workspace({ onNavigate, project }: { onNavigate(s: Screen): void; proje
   }, [api]);
 
   return (
-    <main className="app layout" data-testid="build-screen">
+    <main className="app layout build-layout" data-area={area} data-testid="build-screen">
       <NavBar current={project ? 'projects' : 'build'} onNavigate={onNavigate} onSettings={() => setSettings(true)} />
       <Header />
       <section className="viewer" data-testid="viewer" aria-label={t('viewer.toolbar')}>
         <GlErrorBoundary onReload={guard.reload}>
-          <Workbench key={guard.canvasKey} onCanvas={guard.onCanvas} onBackgroundTap={() => select(null)}>
+          <Workbench key={guard.canvasKey} recoveryMode={guard.canvasKey > 0} onCanvas={guard.onCanvas} onBackgroundTap={() => select(null)}>
             <SimClock circuit={circuit} inputs={inputs} burns={burns} onBurns={setBurns} />
             <WireDragger targets={targets} parts={parts} color="#F28C16" onWire={(a, b) => { if (addWire(a, b)) setTab('wiring'); }} />
             <BuildScene burns={burns} parts={parts} wires={wires} inputs={inputs} partStates={circuitState?.parts ?? {}} wireVolts={labels && running ? circuitState?.wireVolts : undefined} flow={{ active: showCurrent && !!circuitState && anyCurrent(circuitState.parts), volts: circuitState?.wireVolts ?? {} }} pin13={pinHigh} rx={rxLed} tx={txLed} onPick={select} onMove={dragPart} selected={selected} onInput={setInput} />
           </Workbench>
         </GlErrorBoundary>
-        <StatusPill pin13={false} />
+        {guard.state === 'ok' && <StatusPill pin13={false} />}
         <ViewerToolbar parts={parts} />
         <BuzzerSound />
         <GlGuardCard state={guard.state} onReload={guard.reload} />
@@ -144,6 +145,13 @@ function Workspace({ onNavigate, project }: { onNavigate(s: Screen): void; proje
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></svg>
             {t('build.redo')}
           </button>
+        </div>
+        <div className="build-area" role="group" aria-label="界面区域大小">
+          <span className="build-area__desktop">操作区大小</span>
+          <span className="build-area__mobile">3D 区域高度</span>
+          {([['small', '小'], ['normal', '默认'], ['large', '大']] as const).map(([size, label]) => (
+            <button type="button" key={size} aria-pressed={area === size} onClick={() => setArea(size)}>{label}</button>
+          ))}
         </div>
         <BurnCard />
         {message && <p className="build-message" role="status">{message}</p>}

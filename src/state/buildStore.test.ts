@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PART_DEFS } from '../circuit/parts';
+import { colX, ROW } from '../three/breadboard/breadboardGeometry';
+import { BOARD_AT, PART_DEFS } from '../circuit/parts';
 import { createBuildStore, FRESH_CODE, type BuildState } from './buildStore';
 
 class MemoryStorage {
@@ -27,6 +28,17 @@ function holes(get: () => BuildState): () => BuildState {
 const fresh = () => holes(createBuildStore(new MemoryStorage() as unknown as Storage).getState);
 
 describe('the build store', () => {
+  it('snaps a loose push button dropped near the middle gap without overwriting occupied holes', () => {
+    const store = createBuildStore().getState;
+    store().addPart('breadboard');
+    const button = store().addPart('button')!;
+    const at = { x: BOARD_AT.x + colX(10), z: BOARD_AT.z + ROW.f };
+    expect(store().dragPart(button, at)).toBe(true);
+    expect(store().parts.find(p => p.id === button)?.at).toEqual({ board: 'bb', col: 10, row: 'e' });
+    const second = store().addPart('button')!;
+    expect(store().dragPart(second, at)).toBe(false);
+  });
+
   it('adding parts fills free spots', () => {
     const s = fresh();
     const a = s().addPart('led')!, b = s().addPart('led')!;

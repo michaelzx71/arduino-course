@@ -48,7 +48,7 @@
 @keyframes fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .side-menu, .side-menu__backdrop { animation: none; } }
 
-.gl-guard { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--paper) 80%, transparent); }
+.gl-guard { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--paper); }
 .gl-guard p { font-weight: 800; }
 .gl-guard button { min-height: 56px; padding: 0 24px; border-radius: 16px; border: 0; background: var(--primary-bg); color: var(--primary-fg); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
 /* the board runs slower than real time on this device (simulated time stays exact) */

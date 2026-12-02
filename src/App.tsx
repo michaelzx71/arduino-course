@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { routeHash, useRoute, type Route } from './app/route';
 import { COMPONENTS } from './content/components';
 import { projectById } from './content/projects';
@@ -8,7 +8,8 @@ import { ExplorerScreen } from './screens/explorer/ExplorerScreen';
 import type { Screen } from './screens/explorer/NavBar';
 import { ShowcaseScreen } from './screens/showcase/ShowcaseScreen';
 import { ProjectsScreen } from './screens/projects/ProjectsScreen';
-import { projectStore } from './state/buildStore';
+import type { PartType } from './circuit/types';
+import { createBuildStore, projectStore } from './state/buildStore';
 import { applyTestParams } from './testMode';
 import './theme/themeStore';
 
@@ -20,7 +21,21 @@ const PAGE_OF: Record<Screen, Route> = { home: { page: 'home' }, projects: { pag
 // · #/projects/<id>/build (its Build page) · #/components · #/components/<type> · #/build
 export default function App() {
   const [route, go] = useRoute();
+  const starter = useRef<PartType | undefined>(undefined);
   const nav = (s: Screen) => go(PAGE_OF[s]);
+  const freeBuild = useMemo(() => {
+    if (route.page !== 'build') return undefined;
+    const newBuild = createBuildStore();
+    if (starter.current) {
+      const state = newBuild.getState();
+      const id = state.addPart(starter.current);
+      if (id) state.select(id);
+    }
+    return newBuild;
+  }, [route]);
+  useEffect(() => {
+    if (route.page === 'build') starter.current = undefined;
+  }, [route]);
   const projectId = route.page === 'project' || route.page === 'project-build' ? route.id : undefined;
   const project = projectId ? projectById(projectId) : undefined;
   const store = useMemo(() => (project ? projectStore(project.id, project.build) : undefined), [project]);
@@ -44,8 +59,8 @@ export default function App() {
     case 'components': return <ComponentsScreen onNavigate={nav} onOpen={(type) => go({ page: 'component', type })} />;
     case 'component':
       if (unknownPart) return <ComponentsScreen onNavigate={nav} onOpen={(type) => go({ page: 'component', type })} />;
-      return <ComponentScreen key={route.type} type={route.type} onNavigate={nav} onOpen={openProject} onUse={() => go({ page: 'build' })} />;
-    case 'build': return <BuildScreen key="free" onNavigate={nav} />;
+      return <ComponentScreen key={route.type} type={route.type} onNavigate={nav} onOpen={openProject} onUse={(part) => { starter.current = part; go({ page: 'build' }); }} />;
+    case 'build': return <BuildScreen key="free" onNavigate={nav} store={freeBuild} />;
     default: return <ExplorerScreen onNavigate={nav} onOpenProject={openProject} onAllProjects={() => go({ page: 'projects' })} />;
   }
 }

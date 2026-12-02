@@ -131,3 +131,23 @@
   border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
 .build-history button:disabled { opacity: .45; cursor: default; }
 .build-history button:not(:disabled):hover { border-color: var(--accent); }
+
+.build-area { display: flex; flex: none; align-items: center; flex-wrap: wrap; gap: 6px; }
+.build-area span { margin-right: 6px; font-weight: 750; }
+.build-area__mobile { display: none; }
+.build-area button { min-height: 44px; min-width: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+.build-area button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.build-side > .code-card { min-height: 290px; }
+.build-layout[data-area="small"] { --operation-width: 30%; --viewer-height: 35svh; }
+.build-layout[data-area="large"] { --operation-width: 52%; --viewer-height: 68svh; }
+@media (min-width: 901px) and (orientation: landscape) {
+  .build-layout[data-area]:not([data-area="normal"]) { grid-template-columns: 76px minmax(300px, var(--operation-width)) minmax(0, 1fr); }
+}
+@media (max-width: 900px) and (orientation: landscape), (min-width: 761px) and (orientation: portrait) {
+  .build-layout[data-area]:not([data-area="normal"]) { grid-template-columns: 76px minmax(0, 1fr) minmax(280px, var(--operation-width)); }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .build-layout[data-area]:not([data-area="normal"]) > .viewer { height: clamp(230px, var(--viewer-height), 650px); }
+  .build-area__desktop { display: none; }
+  .build-area__mobile { display: inline; }
+}

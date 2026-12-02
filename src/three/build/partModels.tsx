@@ -26,7 +26,7 @@ const BANDS: Record<number, string[]> = {
 };
 
 // 6 mm tactile push button straddling the gap: black body, round cap that moves down when pressed.
-function Button6mm({ col, pressed, onInput }: { col: number; pressed: boolean; onInput: OnInput }) {
+function Button6mm({ col, pressed, onInput, onBench }: { col: number; pressed: boolean; onInput: OnInput; onBench: boolean }) {
   const parts = useMemo(() => {
     const g = new THREE.Group();
     const body = rbox(6, 3.4, 6, 0.4, std('#22252B', 0.5)); body.position.y = BB.H + 1.7; g.add(body);
@@ -36,11 +36,12 @@ function Button6mm({ col, pressed, onInput }: { col: number; pressed: boolean; o
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3, 0.4), MATERIALS.metal);
       leg.position.set(dx, BB.H - 0.6, dz * (ROW.f - ROW.e) / 2); g.add(leg);
     }
+    for (const mesh of [body, plate, cap]) mesh.userData.buttonHousing = true;
     return { g: castAll(g), cap };
   }, []);
   parts.cap.position.y = BB.H + (pressed ? 3.8 : 4.4);
   const hold = useHold(onInput);
-  return <primitive object={parts.g} position={[colX(col + 1), 0, (ROW.e + ROW.f) / 2]} onPointerDown={hold} />;
+  return <primitive object={parts.g} position={[colX(col + 1), 0, (ROW.e + ROW.f) / 2]} onPointerDown={onBench ? undefined : (event: ThreeEvent<PointerEvent>) => { if (event.object === parts.cap) hold(event); }} />;
 }
 
 // 10 kΩ rotary potentiometer: blue base on the breadboard, black knob with a white pointer.
@@ -78,7 +79,7 @@ const view = ({ part, state, inputs, onInput }: Props): PartView => ({ id: part.
 const RAD = Math.PI / 180;
 
 // A part's own drawing, built for the holes its first leg is in (`part.at` is a breadboard placement), unturned.
-function modelOf(props: Props): React.ReactNode {
+function modelOf(props: Props, onBench = false): React.ReactNode {
   const { part, state, inputs, onInput } = props;
   const { col, row } = part.at as BoardPlacement;
   const params = paramsOf(part.type, part.params);
@@ -97,7 +98,7 @@ function modelOf(props: Props): React.ReactNode {
     </>
   );
   else if (part.type === 'resistor') model = <Resistor from={[col, row]} to={[col + 4, row]} bands={BANDS[Number(params.ohms)] ?? BANDS[220]} />;
-  else if (part.type === 'button') model = <Button6mm col={col} pressed={(inputs?.pressed ?? 0) >= 0.5} onInput={onInput} />;
+  else if (part.type === 'button') model = <Button6mm col={col} pressed={(inputs?.pressed ?? 0) >= 0.5} onInput={onInput} onBench={onBench} />;
   else if (part.type === 'pot') model = <Potentiometer id={part.id} col={col} row={row} position={inputs?.position ?? 0.5} onInput={onInput} />;
   else if (Own) model = <Own {...view(props)} />;
   return model;
@@ -125,9 +126,9 @@ export function LooseModel(props: Props) {
   const anchor = looseAnchor(part.type), [ax, , az] = holeLocal(anchor.col, anchor.row);
   const carry = useMoveDrag(() => part.at as { x: number; z: number }, (to) => props.onMove?.(to as never), !!props.selected);
   return (
-    <group name={part.id} userData={{ buildPart: part.id }} onClick={onPick} position={[at.x, 0, at.z]} rotation={[0, -(part.rot ?? 0) * RAD, 0]}
+    <group name={part.id} userData={{ buildPart: part.id, looseButton: part.type === 'button' }} onClick={onPick} position={[at.x, 0, at.z]} rotation={[0, -(part.rot ?? 0) * RAD, 0]}
       onPointerDown={props.onMove ? carry : undefined}>
-      <group position={[-ax, LOOSE_LEG_Y - BB.H, -az]}>{modelOf({ ...props, part: { ...part, at: anchor, rot: 0 } })}</group>
+      <group position={[-ax, LOOSE_LEG_Y - BB.H, -az]}>{modelOf({ ...props, part: { ...part, at: anchor, rot: 0 } }, true)}</group>
     </group>
   );
 }
@@ -154,7 +155,7 @@ export function BenchModel(props: Props) {
   const carry = useMoveDrag(() => part.at as { x: number; z: number }, (to) => props.onMove?.(to as never), !!props.selected);
   // turned to any angle around its own centre
   return (
-    <group name={part.id} userData={{ buildPart: part.id }} onClick={onPick} position={[at.x, 0, at.z]} rotation={[0, -(part.rot ?? 0) * RAD, 0]}
+    <group name={part.id} userData={{ buildPart: part.id, looseButton: part.type === 'button' }} onClick={onPick} position={[at.x, 0, at.z]} rotation={[0, -(part.rot ?? 0) * RAD, 0]}
       onPointerDown={props.onMove ? carry : undefined}>
       <Own {...view(props)} />
     </group>
