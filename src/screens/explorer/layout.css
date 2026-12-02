@@ -287,3 +287,17 @@ html.embed .viewer { order: 0; height: 100% !important; min-height: 0 !important
   .blocks-workshop .blocks-piece input { width: 5em; }
 }
 html.embed .mobile-lab-jumps { display: none; }
+
+.info-card__resize {
+  flex: none; align-self: center; display: grid; place-items: center;
+  width: 72px; min-height: 32px; margin: 2px 0 -4px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; cursor: ns-resize; touch-action: none;
+}
+.info-card__resize span { width: 32px; height: 4px; border-radius: 4px; background: var(--ink-2); opacity: .65; }
+.info-card__resize:is(:hover, :focus-visible, :active) { background: var(--accent-soft); }
+.info-card__resize:is(:hover, :focus-visible, :active) span { background: var(--accent); opacity: 1; }
+.info-card--sized { flex: none; max-height: max(150px, calc(100% - 170px)); }
+.info-card--sized .info-card__body { overflow: auto; }
+@media (orientation: portrait) and (max-width: 760px) {
+  .info-card--sized { max-height: 80svh; }
+}

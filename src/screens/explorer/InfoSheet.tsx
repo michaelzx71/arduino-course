@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Icon, ProjectInfo, Rich } from '../../content/en/projects';
 import { t, type StringKey } from '../../i18n/en';
 import { CREDITS } from '../../legal/credits';
@@ -24,10 +24,20 @@ const stagger = (i: number) => ({ '--i': i }) as CSSProperties;
 // when it changes); `footer` is for an action under the tabs (Edit in Build).
 export function InfoCard({ info, infoKey, focus, expanded, onExpand, footer }: { info: ProjectInfo; infoKey: string; focus: { title: string; text: string } | null; expanded: boolean; onExpand(): void; footer?: ReactNode }) {
   const [tab, setTab] = useState<Tab>('overview');
+  const [height, setHeight] = useState<number>();
+  const card = useRef<HTMLElement>(null);
+  const drag = useRef<{ pointer: number; y: number; height: number } | null>(null);
+  const resize = (next: number) => {
+    const parentHeight = card.current?.parentElement?.clientHeight ?? 0;
+    const stacked = window.matchMedia('(orientation: portrait) and (max-width: 760px)').matches;
+    const max = stacked ? window.innerHeight * 0.8 : parentHeight - 170;
+    setHeight(Math.round(Math.min(Math.max(150, max), Math.max(150, next))));
+  };
   const shown = focus ? 'overview' : tab;
   const project = infoKey;
   return (
-    <section className="card info-card" data-testid="info-card" aria-label={t('info.tabs')}>
+    <section ref={card} className={`card info-card${height !== undefined && !expanded ? ' info-card--sized' : ''}`}
+      style={expanded ? undefined : { height }} data-testid="info-card" aria-label={t('info.tabs')}>
       <div className="info-card__head">
         <div className="tabs" role="tablist">
           {TABS.map((k) => (
@@ -96,6 +106,28 @@ export function InfoCard({ info, infoKey, focus, expanded, onExpand, footer }: {
         )}
         {footer && <div className="info-card__footer">{footer}</div>}
       </div>
+      {!expanded && (
+        <button type="button" className="info-card__resize"
+          aria-label="调整说明卡片高度" title="上下拖动或使用方向键调整高度，双击恢复默认"
+          onPointerDown={(event) => {
+            if (event.button !== 0 || !card.current) return;
+            drag.current = { pointer: event.pointerId, y: event.clientY, height: card.current.getBoundingClientRect().height };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            const start = drag.current;
+            if (start?.pointer === event.pointerId) resize(start.height + event.clientY - start.y);
+          }}
+          onLostPointerCapture={() => { drag.current = null; }}
+          onDoubleClick={() => setHeight(undefined)}
+          onKeyDown={(event) => {
+            if (!card.current || !['ArrowUp', 'ArrowDown', 'Home'].includes(event.key)) return;
+            event.preventDefault();
+            if (event.key === 'Home') setHeight(undefined);
+            else resize(card.current.getBoundingClientRect().height + (event.key === 'ArrowDown' ? 24 : -24));
+          }}
+        ><span aria-hidden /></button>
+      )}
     </section>
   );
 }
