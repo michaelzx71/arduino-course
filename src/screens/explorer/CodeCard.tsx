@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
 import { BLINK } from '../../content/sketches/blink';
 import { explainCode } from './codeBlocks';
-import { BlockEditor } from './BlockEditor';
+import { importSketch } from './importSketch';
 import { t } from '../../i18n/en';
 import { useWorkbenchStore } from '../../state/workbenchStore';
 import { ExpandButton, type Panel } from './ExpandButton';
@@ -23,7 +23,30 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
   const diagnostics = useWorkbenchStore((s) => s.diagnostics);
   const editor = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
-  const [codeView, setCodeView] = useState<'code' | 'comments' | 'blocks'>('code');
+  const [codeView, setCodeView] = useState<'code' | 'comments'>('code');
+  const [importing, setImporting] = useState(false);
+  const [importNotice, setImportNotice] = useState<{ text: string; error?: boolean }>();
+  const importVersion = useRef(0);
+  useEffect(() => () => { importVersion.current++; }, []);
+  const importFile = async (file: File) => {
+    const version = ++importVersion.current;
+    setImporting(true);
+    setImportNotice(undefined);
+    try {
+      const source = await importSketch(file);
+      if (version !== importVersion.current) return;
+      setCode(source);
+      setCodeView('code');
+      setImportNotice({ text: `已载入 ${file.name}。请核对接线后点击「运行」。` });
+    } catch (error) {
+      if (version === importVersion.current) setImportNotice({
+        text: error instanceof Error ? error.message : '无法读取文件。',
+        error: true,
+      });
+    } finally {
+      if (version === importVersion.current) setImporting(false);
+    }
+  };
   const copy = async () => {
     try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ }
   };
@@ -35,8 +58,6 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
     el.focus();
     el.setSelectionRange(at, at);
   };
-  const blockFormId = useId();
-  const runBlocks = codeView === 'blocks' && !busy;
   const activeLine = running && !uploading ? line : null;
   return (
     <section className="card code-card" data-testid="code-card" aria-label={t('code.title')}>
@@ -46,7 +67,7 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
         <button type="button" className="icon-btn" aria-label={copied ? t('code.copied') : t('code.copy')} onClick={copy}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
         </button>
-        <button type={runBlocks ? "submit" : "button"} form={runBlocks ? blockFormId : undefined} className={`run-btn${busy ? ' is-on' : ''}`} aria-label={busy ? t('dock.stop') : t('dock.run')} onClick={runBlocks ? undefined : () => (busy ? setRunning(false) : upload())}>
+        <button type="button" disabled={importing} className={`run-btn${busy ? ' is-on' : ''}`} aria-label={busy ? t('dock.stop') : t('dock.run')} onClick={() => (busy ? setRunning(false) : upload())}>
           {busy
             ? <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
             : <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden><path d="M7 5v14l12-7z" /></svg>}
@@ -61,15 +82,24 @@ export function CodeCard({ panel, onPanel }: { panel: Panel; onPanel(p: Panel): 
           </div>
         </div>
       )}
+      <div className="sketch-import">
+        <label>
+          <span>上传汇编程项目或 Arduino 源码</span>
+          <input type="file" accept=".mblock,.ino,.cpp" disabled={busy || importing} onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = '';
+            if (file) void importFile(file);
+          }} />
+        </label>
+        <small>支持部分 UNO .mblock 项目和 .ino、.cpp 源码。导入只更新代码，接线可在 3D 工作台中核对。</small>
+        {importing && <p role="status">正在读取文件…</p>}
+        {importNotice && <p role={importNotice.error ? 'alert' : 'status'}>{importNotice.text}</p>}
+      </div>
       <div className="code-view-switch" role="group" aria-label="代码显示方式">
         <button type="button" aria-pressed={codeView === 'code'} onClick={() => setCodeView('code')}>Arduino 代码</button>
         <button type="button" aria-pressed={codeView === 'comments'} onClick={() => setCodeView('comments')}>代码注释</button>
-        <button type="button" aria-pressed={codeView === 'blocks'} onClick={() => setCodeView('blocks')}>图形化积木</button>
       </div>
-      <div hidden={codeView !== 'blocks'}>
-        <BlockEditor disabled={busy} runFormId={blockFormId} onChange={setCode} onRun={(next) => { setCode(next); setCodeView('code'); void upload(); }} />
-      </div>
-      {codeView === 'blocks' ? null : codeView === 'comments' ? (
+      {codeView === 'comments' ? (
         <div className="teaching-blocks" aria-label="中文代码注释">
           <p>中文注释与当前 Arduino 代码逐行对照。注释不参与编译。</p>
           <button type="button" onClick={() => setCodeView('code')}>查看 Arduino 代码</button>
