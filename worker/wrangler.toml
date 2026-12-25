@@ -1,0 +1,6 @@
+name = "arduino-course-feedback-proxy"
+main = "index.mjs"
+compatibility_date = "2026-06-01"
+
+[vars]
+COURSE_ORIGIN = "https://michaelzx71.github.io"
