@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import resistorColorBands from '../../assets/guides/resistor-color-bands.webp';
+import { useEffect, useMemo, useState } from 'react';
 import { footprintOf, PART_DEFS } from '../../circuit/parts';
 import type { PartInstance, PartType } from '../../circuit/types';
 import { COMPONENT_ORDER, COMPONENTS, type ComponentId } from '../../content/components';
@@ -15,9 +16,8 @@ import { GlErrorBoundary } from '../../three/workbench/GlErrorBoundary';
 import { Workbench } from '../../three/workbench/Workbench';
 import { PartWindow } from '../build/PartWindow';
 import { ViewerToolbar } from '../explorer/Dock';
-import { AboutSheet } from '../explorer/InfoSheet';
-import { NavBar, type Screen } from '../explorer/NavBar';
-import { Header, SettingsPanel } from '../explorer/TopBar';
+import type { Screen } from '../explorer/NavBar';
+import { Header } from '../explorer/TopBar';
 import '../build/build.css';
 import '../explorer/explorer.css';
 import '../explorer/layout.css';
@@ -26,28 +26,12 @@ import '../pages.css';
 const isPart = (id: string): id is PartType => id in PART_DEFS;
 const usedIn = (id: ComponentId) => PROJECTS.filter((p) => (id === 'uno' ? true : id === 'breadboard' ? p.build.parts.some((x) => !('x' in x.at)) : p.build.parts.some((x) => x.type === id)));
 
-function usePageChrome() {
-  const [settings, setSettings] = useState(false);
-  const [about, setAbout] = useState(false);
-  const closeSettings = useCallback(() => setSettings(false), []);
-  const chrome = (
-    <>
-      <AboutSheet open={about} onClose={() => setAbout(false)} />
-      <SettingsPanel open={settings} onClose={closeSettings} onAbout={() => setAbout(true)} />
-    </>
-  );
-  return { openSettings: () => setSettings(true), chrome };
-}
-
 // Components: every part, grouped, each with what it is for.
 export function ComponentsScreen({ onNavigate, onOpen }: { onNavigate(s: Screen): void; onOpen(id: string): void }) {
-  const { openSettings, chrome } = usePageChrome();
   return (
     <main className="app page" data-testid="components-screen">
-      <NavBar current="components" onNavigate={onNavigate} onSettings={openSettings} />
-      <Header />
+      <Header current="components" onNavigate={onNavigate} />
       <div className="page__body">
-        <div className="page__intro"><h2>{t('components.title')}</h2><p>{t('components.text')}</p></div>
         {COMPONENT_ORDER.map((g) => (
           <section key={g.key} aria-label={t(`components.cat.${g.key}` as StringKey)}>
             <h3 className="page__group">{t(`components.cat.${g.key}` as StringKey)}</h3>
@@ -67,7 +51,6 @@ export function ComponentsScreen({ onNavigate, onOpen }: { onNavigate(s: Screen)
           </section>
         ))}
       </div>
-      {chrome}
     </main>
   );
 }
@@ -78,7 +61,6 @@ type Tab = 'overview' | 'pins' | 'specs' | 'example';
 export function ComponentScreen({ type, onNavigate, onOpen, onUse }: { type: string; onNavigate(s: Screen): void; onOpen(id: string): void; onUse(part?: PartType): void }) {
   const id = (type in COMPONENTS ? type : 'uno') as ComponentId;
   const info = COMPONENTS[id];
-  const { openSettings, chrome } = usePageChrome();
   const guard = useContextGuard();
   const [tab, setTab] = useState<Tab>('overview');
   // a bench of its own, not saved, with just this part on it
@@ -107,8 +89,7 @@ export function ComponentScreen({ type, onNavigate, onOpen, onUse }: { type: str
   return (
     <BuildStoreContext.Provider value={store}>
       <main className="app layout component-page" data-testid="component-screen">
-        <NavBar current="components" onNavigate={onNavigate} onSettings={openSettings} />
-        <Header />
+        <Header current="components" onNavigate={onNavigate} />
         <section className="viewer" data-testid="viewer" aria-label={t('viewer.toolbar')}>
           <GlErrorBoundary onReload={guard.reload}>
             <Workbench key={guard.canvasKey} onCanvas={guard.onCanvas} onBackgroundTap={() => {}}>
@@ -127,7 +108,20 @@ export function ComponentScreen({ type, onNavigate, onOpen, onUse }: { type: str
                 <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => setTab(k)}>{t(`components.tab.${k}` as StringKey)}</button>
               ))}
             </div>
-            {tab === 'overview' && <><p>{info.overview}</p><ul>{info.points.map((s) => <li key={s}>{s}</li>)}</ul></>}
+            {tab === 'overview' && (
+              <>
+                <p>{info.overview}</p>
+                <ul>{info.points.map((s) => <li key={s}>{s}</li>)}</ul>
+                {id === 'resistor' && (
+                  <figure className="component-info__guide">
+                    <a href={resistorColorBands} target="_blank" rel="noopener">
+                      <img src={resistorColorBands} width={1279} height={1706} alt="色环电阻图解，包含色环对照表及 1 kΩ 读数示例" loading="lazy" />
+                      <span>查看色环图大图 ↗</span>
+                    </a>
+                  </figure>
+                )}
+              </>
+            )}
             {tab === 'pins' && <table className="project-about__wiring"><tbody>{info.pins.map((p) => <tr key={p.pin}><th scope="row">{p.pin}</th><td>{p.does}</td></tr>)}</tbody></table>}
             {tab === 'specs' && <dl className="component-info__specs">{info.specs.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>}
             {tab === 'example' && <pre className="component-info__code"><code>{info.example}</code></pre>}
@@ -145,7 +139,6 @@ export function ComponentScreen({ type, onNavigate, onOpen, onUse }: { type: str
             ))}
           </div>
         </section>
-        {chrome}
       </main>
     </BuildStoreContext.Provider>
   );

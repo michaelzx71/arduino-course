@@ -2,6 +2,7 @@ import { anyCurrent } from '../../circuit/evaluate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PROJECT_INFO } from '../../content/en/projects';
 import { projectById } from '../../content/projects';
+import { SOUND_LIGHT, SOUND_LIGHT_SENSOR_ID } from '../../content/projects/soundLight';
 import { buildProjectInfo } from '../../content/projectInfo';
 import { t, type StringKey } from '../../i18n/en';
 import { BuzzerSound } from '../../sim/buzzerSound';
@@ -9,7 +10,7 @@ import { SimClock } from '../../sim/SimClock';
 import { BuildStoreContext } from '../../state/buildContext';
 import { projectStore, useBuildStore } from '../../state/buildStore';
 import { useInspectStore } from '../../state/inspectStore';
-import { useWorkbenchStore } from '../../state/workbenchStore';
+import { HOME_CODE_KEY, useWorkbenchStore } from '../../state/workbenchStore';
 import { isTestMode } from '../../three/shared/motion';
 import { Inspectable } from '../../three/inspect/Inspectable';
 import { kindOf } from '../../three/inspect/partCatalog';
@@ -25,14 +26,15 @@ import { HOTSPOTS, hotName, hotText } from '../../ui/callouts/hotspots';
 import { projectHotspots } from '../../ui/callouts/projectHotspots';
 import { BurnCard } from '../build/BurnCard';
 import { CodeCard } from './CodeCard';
+import { SoundLightControls } from './SoundLightControls';
 import type { Panel } from './ExpandButton';
 import { StatusPill, ViewerToolbar } from './Dock';
 import { EmbedBar } from './EmbedBar';
 import { isEmbed } from '../../app/embed';
-import { AboutSheet, InfoCard } from './InfoSheet';
-import { NavBar, type Screen } from './NavBar';
-import { ProjectsRow } from './ProjectsRow';
-import { FpsProbe, Header, SettingsPanel, SHOW_FPS } from './TopBar';
+import { storage } from '../../lib/storage';
+import { InfoCard } from './InfoSheet';
+import type { Screen } from './NavBar';
+import { FpsProbe, Header, SHOW_FPS } from './TopBar';
 import './explorer.css';
 import './layout.css';
 
@@ -42,15 +44,12 @@ const HOME_VIEW = { board: 'board', blink: 'circuit' } as const;
 type Props = {
   onNavigate?(s: Screen): void;
   projectId?: string;               // the project the address asks for (#/projects/<id>)
-  onOpenProject?(id: string): void;
-  onAllProjects?(): void;
+  onBackToCourses?(): void;
   onEditProject?(id: string): void; // the project's own Build page, to change its parts and wires
 };
 
-// Home screen. The 3D view sits in its own card with its toolbar; projects, the explanation tabs and the
-// code sit beside it (landscape / desktop) or below it (phone held upright). Any project opens right here:
-// its circuit builds itself in the 3D card, parts show their name when pointed at, and the cards beside it are its own.
-export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProjects, onEditProject }: Props = {}) {
+// Course detail with its 3D circuit, explanation and code editor.
+export function ExplorerScreen({ onNavigate, projectId, onBackToCourses, onEditProject }: Props = {}) {
   const view = useWorkbenchStore((s) => s.view);
   const setView = useWorkbenchStore((s) => s.setView);
   const pinHigh = useWorkbenchStore((s) => s.pinHigh);
@@ -64,10 +63,7 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
   const selectedPart = useInspectStore((s) => s.selected);
   const selectPart = useInspectStore((s) => s.select);
   const [callout, setCallout] = useState<string | null>(null);
-  const [about, setAbout] = useState(false);
-  const [settings, setSettings] = useState(false);
   const [panel, setPanel] = useState<Panel>(null); // the side panel given extra room, if any
-  const closeSettings = useCallback(() => setSettings(false), []);
   const bridge = useMemo(createCalloutBridge, []);
   const guard = useContextGuard();
 
@@ -82,6 +78,8 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
   const burns = store((s) => s.burns);
   const setBurns = store((s) => s.setBurns);
   const setInput = store((s) => s.setInput);
+  const setSoundSignal = useCallback((high: boolean) => setInput(SOUND_LIGHT_SENSOR_ID, 'soundLevel', high ? 100 : 0), [setInput]);
+  const hasSoundControls = generic?.id === SOUND_LIGHT.id && !isEmbed();
   const circuit = useMemo(() => ({ parts, wires }), [parts, wires]);
   const projectView = generic?.build.parts.some((p) => 'x' in p.at) ? 'bench' : 'circuit';
 
@@ -90,6 +88,13 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
     if (homeView) setView(homeView);
     else if (generic) setView(projectView);
   }, [project?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (generic || isEmbed()) return;
+    return useWorkbenchStore.subscribe((state, previous) => {
+      if (state.code !== previous.code) storage.set(HOME_CODE_KEY, state.code);
+    });
+  }, [generic]);
+
   // while a project's own circuit is open, the editor holds its sketch (and the Run button runs it on this circuit)
   useEffect(() => {
     if (!generic) return;
@@ -124,7 +129,7 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
     return h ? { title: hotName(h), text: hotText(h) } : null;
   }, [selectedPart, callout, hotspots]);
 
-  const clearAll = () => { setCallout(null); setAbout(false); selectPart(null); };
+  const clearAll = () => { setCallout(null); selectPart(null); };
   const [confirmReset, setConfirmReset] = useState(false);
   const resetProject = () => {
     if (!generic) return;
@@ -137,9 +142,8 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
   };
 
   return (
-    <main className="app layout" data-testid="explorer-screen">
-      <NavBar current="home" onNavigate={onNavigate} onSettings={() => setSettings(true)} />
-      <Header />
+    <main className="app layout lesson-layout" data-testid="explorer-screen">
+      <Header current="projects" onNavigate={onNavigate} />
       <nav className="mobile-lab-jumps" aria-label="实验操作快捷入口">
         <button type="button" onClick={() => { setPanel(null); document.getElementById('lab-viewer')?.scrollIntoView({ block: 'start' }); }}>3D 电路</button>
         <button type="button" onClick={() => { setPanel(null); document.getElementById('lab-info')?.scrollIntoView({ block: 'start' }); }}>实验说明</button>
@@ -164,10 +168,11 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
         </GlErrorBoundary>
         <div className="overlay">
           <CalloutLayer key={generic?.id ?? 'home'} hotspots={hotspots} bridge={bridge} selected={callout}
-            onSelect={(id) => { setAbout(false); selectPart(null); setCallout(id === callout ? null : id); }} />
+            onSelect={(id) => { selectPart(null); setCallout(id === callout ? null : id); }} />
           <PartTooltip />
         </div>
         <StatusPill pin13={!generic} />
+        {hasSoundControls && <SoundLightControls setSignal={setSoundSignal} />}
         <ViewerToolbar parts={generic ? parts : undefined} home={!generic} />
         {isEmbed() && <EmbedBar projectId={projectId} />}
         {generic && <BuzzerSound />}
@@ -176,6 +181,7 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
       <div className="side" id="lab-info" data-expand={panel ?? undefined}>
         {generic && <BuildStoreContext.Provider value={store}><BurnCard /></BuildStoreContext.Provider>}
         <InfoCard info={info} infoKey={generic?.id ?? view} focus={focus} expanded={panel === 'info'} onExpand={() => setPanel(panel === 'info' ? null : 'info')}
+          onBackToCourses={onBackToCourses}
           footer={project && (
             <>
               {onNavigate && <button type="button" onClick={() => onNavigate('build')}>{t('project.edit')}</button>}
@@ -185,11 +191,8 @@ export function ExplorerScreen({ onNavigate, projectId, onOpenProject, onAllProj
                 : <button type="button" onClick={() => setConfirmReset(true)}>{t('project.reset')}</button>)}
             </>
           )} />
-        <CodeCard panel={panel} onPanel={setPanel} />
+        <CodeCard panel={panel} onPanel={setPanel} showRun={!hasSoundControls} />
       </div>
-      <ProjectsRow current={projectId} onOpen={onOpenProject} onAll={onAllProjects} />
-      <AboutSheet open={about} onClose={() => setAbout(false)} />
-      <SettingsPanel open={settings} onClose={closeSettings} onAbout={() => { setCallout(null); selectPart(null); setAbout(true); }} />
     </main>
   );
 }

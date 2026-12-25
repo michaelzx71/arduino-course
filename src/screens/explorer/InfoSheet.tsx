@@ -1,7 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Icon, ProjectInfo, Rich } from '../../content/en/projects';
 import { t, type StringKey } from '../../i18n/en';
-import { CREDITS } from '../../legal/credits';
 import { ExpandButton } from './ExpandButton';
 
 type Tab = 'overview' | 'pinout' | 'example' | 'specs';
@@ -22,7 +21,7 @@ const stagger = (i: number) => ({ '--i': i }) as CSSProperties;
 // Tabbed explanation card in four formats (overview, wiring table, code steps, spec cards) for the open project.
 // Tapping a part or label shows that instead, in the Overview tab. `infoKey` names the project (the card re-plays its entrance
 // when it changes); `footer` is for an action under the tabs (Edit in Build).
-export function InfoCard({ info, infoKey, focus, expanded, onExpand, footer }: { info: ProjectInfo; infoKey: string; focus: { title: string; text: string } | null; expanded: boolean; onExpand(): void; footer?: ReactNode }) {
+export function InfoCard({ info, infoKey, focus, expanded, onExpand, onBackToCourses, footer }: { info: ProjectInfo; infoKey: string; focus: { title: string; text: string } | null; expanded: boolean; onExpand(): void; onBackToCourses?(): void; footer?: ReactNode }) {
   const [tab, setTab] = useState<Tab>('overview');
   const [height, setHeight] = useState<number>();
   const card = useRef<HTMLElement>(null);
@@ -46,6 +45,7 @@ export function InfoCard({ info, infoKey, focus, expanded, onExpand, footer }: {
             </button>
           ))}
         </div>
+        {onBackToCourses && <button type="button" className="course-back" onClick={onBackToCourses}><span aria-hidden="true">←</span> 返回课程列表</button>}
         <ExpandButton expanded={expanded} expandLabel={t('panel.expand')} shrinkLabel={t('panel.shrink')} onToggle={onExpand} />
       </div>
       {/* keyed so the entrance animation replays when the project, tab or focused part changes */}
@@ -128,26 +128,6 @@ export function InfoCard({ info, infoKey, focus, expanded, onExpand, footer }: {
           }}
         ><span aria-hidden /></button>
       )}
-    </section>
-  );
-}
-
-export function AboutSheet({ open, onClose }: { open: boolean; onClose(): void }) {
-  if (!open) return null;
-  return (
-    <section className="sheet sheet--about" role="dialog" aria-label={t('about.title')}>
-      <h2>{t('about.title')}</h2>
-      <p>{t('about.body')}</p>
-      <p>{t('about.madeBy')}</p>
-      <ul>{CREDITS.map((c) => <li key={c}>{c}</li>)}</ul>
-      <p className="sheet__links">
-        <a href={`${import.meta.env.BASE_URL}about.html`} target="_blank" rel="noopener">{t('about.aboutPage')}</a>
-        <a href={`${import.meta.env.BASE_URL}contact.html`} target="_blank" rel="noopener">{t('about.contact')}</a>
-        <a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noopener">{t('about.privacy')}</a>
-        <a href={`${import.meta.env.BASE_URL}terms.html`} target="_blank" rel="noopener">{t('about.terms')}</a>
-        <a href={`${import.meta.env.BASE_URL}disclaimer.html`} target="_blank" rel="noopener">{t('about.disclaimer')}</a>
-      </p>
-      <button type="button" className="sheet__close" onClick={onClose}>{t('about.close')}</button>
     </section>
   );
 }
