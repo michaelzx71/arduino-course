@@ -1,4 +1,5 @@
-const API = 'https://arduino-course-feedback.zxy15848244482.chatgpt.site/api';
+const API = import.meta.env.VITE_FEEDBACK_API_URL?.replace(/\/+$/, '') ||
+  'https://arduino-course-feedback.zxy15848244482.chatgpt.site/api';
 const VISITOR_KEY = 'arduino-course-feedback-visitor';
 let visitor: string | undefined;
 
